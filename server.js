@@ -1,6 +1,6 @@
 import express from 'express';
 import pg from 'pg';
-import 'dotenv/config'; // Automatically loads your local .env file
+import 'dotenv/config';
 
 const { Pool } = pg;
 const app = express();
@@ -12,6 +12,9 @@ const pool = new Pool({
     user: process.env.SUPABASE_DB_USER,
     password: process.env.SUPABASE_DB_PASSWORD,
     port: process.env.SUPABASE_DB_PORT ? parseInt(process.env.SUPABASE_DB_PORT, 10) : 5432,
+    ssl: {
+        rejectUnauthorized: false // REQUIRED for Supabase connections
+    }
 });
 
 // Backend Route
@@ -49,6 +52,12 @@ app.get('/api/gems', async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Backend API engine running natively at http://localhost:${PORT}`);
-});
+// ONLY listen on a port locally if NOT in production. 
+// Vercel will handle this automatically in the cloud.
+if (process.env.NODE_ENV !== 'production') {
+    app.listen(PORT, () => {
+        console.log(`Backend API engine running natively at http://localhost:${PORT}`);
+    });
+}
+
+export default app;
