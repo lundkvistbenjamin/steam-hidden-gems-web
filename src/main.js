@@ -3,7 +3,7 @@ import './index.css';
 const appEl = document.querySelector('#app');
 
 function renderLoading() {
-  appEl.innerHTML = `<div class="center">Computing elite hidden gems...</div>`;
+  appEl.innerHTML = `<div class="center">Computing hidden gems...</div>`;
 }
 
 function renderError(message) {
