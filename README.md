@@ -2,6 +2,8 @@
 
 **Live Demo:** https://gemengine.vercel.app/
 
+**ETL Repository:** https://github.com/lundkvistbenjamin/steam-hidden-gems-etl
+
 Steam Hidden Gems Finder is a full-stack web application that helps players discover exceptional indie games hidden beneath Steam's most popular releases. Powered by a custom PostgreSQL ranking algorithm and an automated ETL pipeline, the application analyzes review quality, player activity, and popularity to surface games that deserve far more attention.
 
 ## Core Features
