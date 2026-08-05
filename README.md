@@ -1,78 +1,110 @@
 # Steam Hidden Gems Finder
 
-Live Demo: https://gemengine.vercel.app/
+**Live Demo:** https://gemengine.vercel.app/
 
-Steam Hidden Gems Finder is a full-stack web application designed to surface high-praise, low-reach masterpieces on Steam. By scraping game metrics and applying a custom logarithmic scoring algorithm, it filters out the mainstream noise to reveal underground indie legends that players absolutely love but mainstream audiences might have missed.
+Steam Hidden Gems Finder is a full-stack web application that helps players discover exceptional indie games hidden beneath Steam's most popular releases. Powered by a custom PostgreSQL ranking algorithm and an automated ETL pipeline, the application analyzes review quality, player activity, and popularity to surface games that deserve far more attention.
 
-## Overview
+## Core Features
 
-Steam Hidden Gems Finder simplifies the discovery of obscure, high-quality video games by:
-* Automatically ingesting data from external APIs via scheduled pipelines
-* Evaluating active player engagement alongside historical user review data
-* Providing an interactive, ultra-fast dashboard displaying filtered results
-* Ranking games dynamically using a custom database-level scoring formula
+### Hidden Gem Ranking Engine
 
-## Features
+Games are ranked using a custom PostgreSQL scoring formula that balances review quality, overall popularity, and live player activity. Instead of simply sorting by review percentage, the algorithm favors highly rated games that have maintained an active player base without becoming mainstream hits.
 
-### Automated Data Pipeline
-* Scheduled execution via GitHub Actions cron automation
-* Live data extraction from the SteamSpy API
-* Data transformation, payload cleaning, and upsert storage into a cloud database
+### Fast Interactive Dashboard
 
-### Dynamic Scoring Engine
-* Logarithmic scaling applied to live concurrent user (CCU) counts
-* Total review penalty offsets to suppress mainstream, highly visible titles
-* Strict quality threshold filtering executed directly inside PostgreSQL queries
+Built with Vanilla JavaScript and Vite, the frontend dynamically renders the top-ranked hidden gems with a clean, responsive card interface. Players can quickly compare review scores, active player counts, pricing, and jump directly to each game's Steam Store page.
 
-### Responsive Dashboard View
-* Serverless API hosting for near-instant client data delivery
-* Clean vanilla JavaScript frontend engine utilizing CSS grid architecture
-* Formatted data points including localized numbers and clear pricing strings
+### Real-Time Data Pipeline
 
-## System Architecture
+The application consumes data synchronized through an automated Python ETL pipeline that continuously imports the latest SteamSpy statistics into Supabase PostgreSQL. Every dashboard request reflects the newest processed game metrics.
 
-The project operates across a decoupled three-tier architecture:
+### Serverless Backend API
 
-1. **The Data Pipeline (etl.py):** An automated Python script triggered via GitHub Actions. It pulls live regional data from SteamSpy, cleans and processes the payloads, and upserts the records into a Supabase PostgreSQL instance.
-2. **The Backend Server (server.js):** A Node.js Express API that queries PostgreSQL, computes algorithmic scores in real time, and serves cached data payloads via Vercel Serverless Functions.
-3. **The Frontend (main.js):** A minimalist, ultra-fast vanilla JavaScript dashboard styled with responsive CSS grid architecture to render data cards dynamically.
+A lightweight Express.js API queries PostgreSQL, computes the custom gem score, filters qualifying titles, and returns the top-ranked results through Vercel Serverless Functions with minimal latency.
 
-## Technical Details
+## Tech Stack
 
-### The Gem Engine Formula
-The core logic ranks games dynamically using a custom Postgres mathematical model. Instead of relying purely on positive review percentages, the query calculates a `gem_score` using a penalization and logarithmic scaling system:
+### Frontend
 
-$$\text{Gem Score} = (\text{Approval \%} \times 2.0) - (\text{Total Reviews} \times 0.003) + (\ln(\text{Live CCU} + 1) \times 3.0)$$
+- Vanilla JavaScript (ES6+)
+- HTML5
+- CSS3
+- Vite
 
-### Selection Criteria
-To qualify as an elite hidden gem, a game must strictly pass these database constraints:
-* **Approval Rating:** $\ge 95\%$ positive reviews (Overwhelmingly Positive territory).
-* **Total Reviews:** Between 500 and 20,000 (Ensures established quality without entering mainstream popularity).
-* **Live CCU (Concurrent Users):** $\ge 10$ active players (Guarantees the game has a pulse).
+### Backend
 
-### Dependencies and Tech Stack
-* **Frontend:** Vanilla JavaScript (ES6+), CSS3 Variables, HTML5
-* **Backend:** Node.js, Express.js, `pg` (Node-Postgres)
-* **Database:** PostgreSQL (Hosted via Supabase)
-* **Data Ingestion:** Python, SteamSpy API, GitHub Actions (Cron Scheduler)
-* **Deployment:** Vercel (Frontend and Serverless API Monorepo)
+- Node.js
+- Express.js
+- pg (Node PostgreSQL)
 
-## Output Interpretation
+### Database
 
-* **Approval:** The ratio of positive feedback compared to total reviews. Must remain exceptionally high to screen out poorly received titles.
-* **Reviews:** Used as an indicator of general population reach. Titles exceeding 20,000 reviews are stripped to focus strictly on hidden entries.
-* **Live CCU:** Evaluates player retention. A game with high review marks but zero active players indicates a historical anomaly rather than a current hidden masterpiece.
+- Supabase PostgreSQL
 
-## Limitations
+### Data Infrastructure
 
-* Relies on the reliability and up-time constants of the external SteamSpy API.
-* Real-time calculation complexity scales with the complete row-size of the underlying database table.
-* Maximum of 50 displayed results to retain clean UI scannability and fast response times.
+- Python ETL Pipeline
+- SteamSpy API
+- GitHub Actions (scheduled synchronization)
 
-## Security Note
+### Deployment
 
-Connections to the database require implicit SSL configurations (`rejectUnauthorized: false`) enforced by the backend configuration to comply with upstream Supabase infrastructure security standard requirements.
+- Vercel
+
+## Project Structure
+
+```text
+.
+├── public/
+│   ├── favicon.svg
+│   └── icons.svg
+├── src/
+│   ├── assets/              # Images and static assets
+│   ├── index.css            # Application styling
+│   └── main.js              # Frontend application logic
+├── index.html               # Application entry point
+├── server.js                # Express server and API routes
+├── package.json
+├── vite.config.js
+├── vercel.json
+├── README.md
+└── LICENSE
+```
+
+## Ranking Algorithm
+
+Each game receives a custom **Gem Score** calculated directly inside PostgreSQL:
+
+```text
+Gem Score =
+(Positive Review % × 2.0)
+− (Total Reviews × 0.003)
++ (ln(Live CCU + 1) × 3.0)
+```
+
+To qualify as a hidden gem, a title must satisfy the following criteria:
+
+- **95% or higher** positive review rating
+- **500–20,000** total reviews
+- **10 or more** concurrent players
+
+These constraints remove mainstream titles while highlighting games that combine exceptional player reception with an active community.
+
+## Performance & Reliability
+
+The application is designed for fast response times by combining:
+
+- Serverless Express API endpoints
+- PostgreSQL-side filtering and score calculation
+- Lightweight Vanilla JavaScript rendering
+- Automated database synchronization through the ETL pipeline
+
+Most computation occurs inside PostgreSQL, allowing the frontend to render results almost immediately after receiving the API response.
+
+## Security
+
+Database credentials are managed through environment variables and are never exposed to the client. Connections to Supabase use SSL, while only the Express backend communicates directly with the database.
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See the **LICENSE** file for more information.
