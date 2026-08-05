@@ -1,4 +1,4 @@
-# Steam Hidden Gems Finder
+# Steam Hidden Gems Full-Stack Application
 
 **Live Demo:** https://gemengine.vercel.app/
 
