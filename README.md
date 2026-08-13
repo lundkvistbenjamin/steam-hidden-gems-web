@@ -1,6 +1,6 @@
 # Steam Hidden Gems Full-Stack Application
 
-**Live Demo:** https://gemengine.vercel.app/
+**Live Demo:** https://gemengine.vercel.app
 
 **ETL Repository:** https://github.com/lundkvistbenjamin/steam-hidden-gems-etl
 
